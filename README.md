@@ -1,4 +1,7 @@
-﻿# AlgoVerse
+#problem statment 1
+ADAPTIVE CP MASTERY AND LEARNING-PATH INTELLIGENCE ENGINE
+ 
+ # AlgoVerse
 
 > **Interactive Algorithm Visualization & Education Platform**
 
