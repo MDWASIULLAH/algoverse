@@ -1,9 +1,8 @@
-﻿import { Mastery } from "./features/mastery/Mastery";
+import { Mastery } from "./features/mastery/Mastery";
 import { MasteryStudio } from "./features/mastery/MasteryStudio";
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { Suspense, lazy } from "react";
 import { Layout } from "./components/layout/Layout";
-import { AuthLayout } from "./components/layout/AuthLayout";
 import { LoadingSpinner } from "./components/ui/LoadingSpinner";
 import { useAuth } from "./hooks/useAuth";
 
@@ -31,7 +30,10 @@ const MemoryLabPage = lazy(() => import("./pages/MemoryLabPage").then((m) => ({ 
 const Signup = lazy(() => import("./pages/auth/Login/Signup").then(m => ({ default: m.Signup })));
 const AccountLogin = lazy(() => import("./pages/auth/Login/AccountLogin").then(m => ({ default: m.AccountLogin })));
 const Login = lazy(() => import("./pages/auth/Login/Login").then((m) => ({ default: m.Login })));
-const Register = lazy(() => import("./pages/auth/Register/Register").then((m) => ({ default: m.Register })));
+const Register = lazy(() => import("./pages/auth/Login/Signup").then((m) => ({ default: m.Signup })));
+const ForgotPassword = lazy(() => import("./pages/auth/Login/Recovery").then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import("./pages/auth/Login/Recovery").then((m) => ({ default: m.ResetPassword })));
+const AuthCallback = lazy(() => import("./pages/auth/Login/Recovery").then((m) => ({ default: m.AuthCallback })));
 
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
@@ -67,7 +69,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/mastery" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;
@@ -87,15 +89,17 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<PageSuspense><Login /></PageSuspense>} />
-      <Route path="/studio" element={sessionStorage.getItem("algoverse-identity") ? <MasteryStudio /> : <Navigate to="/login" replace />} />
-      <Route path="/mastery" element={sessionStorage.getItem("algoverse-identity") ? <Mastery /> : <Navigate to="/login" replace />} />
+      <Route path="/studio" element={<ProtectedRoute><MasteryStudio /></ProtectedRoute>} />
+      <Route path="/mastery" element={<ProtectedRoute><Mastery /></ProtectedRoute>} />
       {/* Public routes */}
       <Route path="/login" element={<PageSuspense><Login /></PageSuspense>} />
-      <Route path="/signup" element={<PageSuspense><Signup /></PageSuspense>} />
-      <Route path="/account/login" element={<PageSuspense><AccountLogin /></PageSuspense>} />
-      <Route element={<PublicRoute><AuthLayout /></PublicRoute>}>
-        <Route path="/account/register" element={<PageSuspense><Register /></PageSuspense>} />
-      </Route>
+      <Route path="/signup" element={<PublicRoute><PageSuspense><Signup /></PageSuspense></PublicRoute>} />
+      <Route path="/account/login" element={<PublicRoute><PageSuspense><AccountLogin /></PageSuspense></PublicRoute>} />
+      <Route path="/forgot-password" element={<PageSuspense><ForgotPassword /></PageSuspense>} />
+      <Route path="/reset-password" element={<PageSuspense><ResetPassword /></PageSuspense>} />
+      <Route path="/auth/callback" element={<PageSuspense><AuthCallback /></PageSuspense>} />
+      <Route path="/auth/confirm" element={<PageSuspense><AuthCallback /></PageSuspense>} />
+      <Route path="/account/register" element={<PublicRoute><PageSuspense><Register /></PageSuspense></PublicRoute>} />
 
       {/* Protected routes */}
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
@@ -127,6 +131,3 @@ export function App() {
     </Routes>
   );
 }
-
-
-

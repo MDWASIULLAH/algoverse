@@ -175,10 +175,8 @@ export function Layout() {
                   aria-expanded={userMenuOpen}
                   aria-haspopup="true"
                 >
-                  <div className="avatar avatar-sm bg-brand-primary-light text-brand-primary-dark">
-                    {user?.username?.charAt(0).toUpperCase() ?? "U"}
-                  </div>
-                  <span className="hidden sm:block text-sm font-medium text-text-primary">{user?.username}</span>
+                  {user?.avatarUrl ? <img className="avatar avatar-sm object-cover" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" /> : <div className="avatar avatar-sm bg-brand-primary-light text-brand-primary-dark">{user?.username?.charAt(0).toUpperCase() ?? "U"}</div>}
+                  <span className="hidden sm:block text-sm font-medium text-text-primary">{user?.fullName || user?.username}</span>
                   <ChevronDown className="w-4 h-4 text-text-tertiary" />
                 </button>
 
@@ -218,4 +216,3 @@ export function Layout() {
     </div>
   );
 }
-
