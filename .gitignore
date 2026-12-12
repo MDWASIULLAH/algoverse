@@ -87,3 +87,5 @@ Desktop.ini
 *.sqlite3
 build-errors.txt
 vite-errors.txt
+.vercel
+.vercel
