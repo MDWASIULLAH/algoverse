@@ -1,0 +1,60 @@
+﻿{
+  "name": "@algoverse/simulation-engine",
+  "version": "1.0.0",
+  "description": "AlgoVerse Simulation Engine - Language registry and execution adapters",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./LanguageCapabilities": {
+      "import": "./dist/LanguageCapabilities.mjs",
+      "require": "./dist/LanguageCapabilities.js",
+      "types": "./dist/LanguageCapabilities.d.ts"
+    },
+    "./LanguageAdapter": {
+      "import": "./dist/LanguageAdapter.mjs",
+      "require": "./dist/LanguageAdapter.js",
+      "types": "./dist/LanguageAdapter.d.ts"
+    },
+    "./LanguageRegistry": {
+      "import": "./dist/LanguageRegistry.mjs",
+      "require": "./dist/LanguageRegistry.js",
+      "types": "./dist/LanguageRegistry.d.ts"
+    },
+    "./ExecutionEnvironment": {
+      "import": "./dist/ExecutionEnvironment.mjs",
+      "require": "./dist/ExecutionEnvironment.js",
+      "types": "./dist/ExecutionEnvironment.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@algoverse/trace-schema": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsup": "^8.0.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

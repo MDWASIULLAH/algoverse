@@ -1,0 +1,42 @@
+﻿{
+  "name": "@algoverse/trace-schema",
+  "version": "1.0.0",
+  "description": "TypeScript definitions for AlgoVerse Trace Protocol v1.0",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./schemas": {
+      "import": "./dist/schemas.mjs",
+      "require": "./dist/schemas.js",
+      "types": "./dist/schemas.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc && tsc -m ESNext --outDir dist/esm && mv dist/esm/* dist/ && rmdir dist/esm",
+    "dev": "tsc -w",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate:json-schema": "ts-node scripts/generate-json-schema.ts"
+  },
+  "keywords": ["trace", "protocol", "algorithms", "visualization", "typescript"],
+  "author": "AlgoVerse Team",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.3.0",
+    "eslint": "^8.56.0",
+    "ajv": "^8.12.0",
+    "ts-node": "^10.9.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

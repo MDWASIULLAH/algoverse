@@ -1,0 +1,49 @@
+﻿{
+  "name": "@algoverse/shared-design-tokens",
+  "version": "1.0.0",
+  "description": "Shared design tokens for AlgoVerse platform",
+  "main": "dist/main.js",
+  "module": "dist/main.js",
+  "types": "dist/main.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/main.js",
+      "require": "./dist/main.js",
+      "types": "./dist/main.d.ts"
+    },
+    "./colors": {
+      "import": "./dist/colors.mjs",
+      "require": "./dist/colors.js",
+      "types": "./dist/colors.d.ts"
+    },
+    "./typography": {
+      "import": "./dist/typography.mjs",
+      "require": "./dist/typography.js",
+      "types": "./dist/typography.d.ts"
+    },
+    "./spacing": {
+      "import": "./dist/spacing.mjs",
+      "require": "./dist/spacing.js",
+      "types": "./dist/spacing.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc && tsc -m ESNext --outDir dist/esm && mv dist/esm/* dist/ && rmdir dist/esm",
+    "dev": "tsc -w",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": ["design-tokens", "algoverse", "design-system"],
+  "author": "AlgoVerse Team",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.3.0",
+    "eslint": "^8.56.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

@@ -1,0 +1,226 @@
+﻿version: "3.9"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: algoverse-postgres
+    environment:
+      POSTGRES_DB: algoverse
+      POSTGRES_USER: algoverse
+      POSTGRES_PASSWORD: algoverse_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U algoverse -d algoverse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - algoverse-network
+
+  # Redis Cache & Queue
+  redis:
+    image: redis:7-alpine
+    container_name: algoverse-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - algoverse-network
+
+  # API Service
+  api:
+    build:
+      context: ../../services/api
+      dockerfile: Dockerfile
+    container_name: algoverse-api
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://algoverse:algoverse_dev_password@postgres:5432/algoverse
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - SECRET_KEY=your-super-secret-key-change-in-production-min-32-chars
+      - DEBUG=true
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../services/api/app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - algoverse-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Celery Worker
+  worker:
+    build:
+      context: ../../services/api
+      dockerfile: Dockerfile
+    container_name: algoverse-worker
+    command: celery -A app.core.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://algoverse:algoverse_dev_password@postgres:5432/algoverse
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - SECRET_KEY=your-super-secret-key-change-in-production-min-32-chars
+      - DEBUG=true
+    volumes:
+      - ../../services/api/app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - algoverse-network
+
+  # Celery Beat (Scheduler)
+  beat:
+    build:
+      context: ../../services/api
+      dockerfile: Dockerfile
+    container_name: algoverse-beat
+    command: celery -A app.core.celery_app beat --loglevel=info
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://algoverse:algoverse_dev_password@postgres:5432/algoverse
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - SECRET_KEY=your-super-secret-key-change-in-production-min-32-chars
+      - DEBUG=true
+    volumes:
+      - ../../services/api/app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - algoverse-network
+
+  # Web Application
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: Dockerfile
+    container_name: algoverse-web
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../../apps/web:/app:ro
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - algoverse-network
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: algoverse-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--web.enable-lifecycle"
+    networks:
+      - algoverse-network
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: algoverse-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    networks:
+      - algoverse-network
+
+  # Loki (Log Aggregation)
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: algoverse-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    networks:
+      - algoverse-network
+
+  # Promtail (Log Shipper)
+  promtail:
+    image: grafana/promtail:2.9.0
+    container_name: algoverse-promtail
+    volumes:
+      - ../../services/api/logs:/var/log/algoverse:ro
+      - ./promtail-config.yml:/etc/promtail/config.yml:ro
+    depends_on:
+      - loki
+    networks:
+      - algoverse-network
+
+  # Tempo (Distributed Tracing)
+  tempo:
+    image: grafana/tempo:2.3.0
+    container_name: algoverse-tempo
+    ports:
+      - "3200:3200"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./tempo-config.yml:/etc/tempo.yaml:ro
+      - tempo_data:/tempo
+    networks:
+      - algoverse-network
+
+networks:
+  algoverse-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+  tempo_data:

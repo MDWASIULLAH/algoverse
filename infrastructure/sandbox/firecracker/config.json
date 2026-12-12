@@ -1,0 +1,54 @@
+# Firecracker MicroVM Configuration
+# Ultra-lightweight VMs for secure code execution
+
+# kernel: vmlinux-6.1.102
+# initrd: initrd.img
+# rootfs: ubuntu-22.04.ext4
+
+# VM Configuration
+vcpu_count: 1
+mem_size_mib: 128
+
+# Boot arguments
+boot_args: \"console=ttyS0 reboot=k panic=1 pci=off nomodules ro\"
+
+# Network
+network_interfaces:
+  - iface_id: \"eth0\"
+    host_dev_name: \"fc-tap0\"
+    guest_mac: \"02:FC:00:00:00:01\"
+
+# Block devices
+drives:
+  - drive_id: \"rootfs\"
+    path_on_host: \"./ubuntu-22.04.ext4\"
+    is_root_device: true
+    is_read_only: false
+    rate_limiter:
+      bandwidth: 10000000  # 10 MB/s
+      ops: 1000
+
+  - drive_id: \"scratch\"
+    path_on_host: \"./scratch.ext4\"
+    is_root_device: false
+    is_read_only: false
+    rate_limiter:
+      bandwidth: 5000000  # 5 MB/s
+      ops: 500
+
+# VSOCK for communication
+vsock:
+  - vsock_id: \"vsock0\"
+    guest_cid: 3
+    uds_path: \"/tmp/firecracker-vsock.sock\"
+
+# Logger
+logger:
+  log_path: \"/tmp/firecracker.log\"
+  level: \"Info\"
+  show_level: true
+  show_log_origin: true
+
+# Metrics
+metrics:
+  metrics_path: \"/tmp/firecracker-metrics.sock\"

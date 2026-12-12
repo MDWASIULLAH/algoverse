@@ -1,0 +1,85 @@
+{
+  "formatVersion": "1.0.0",
+  "trace": {
+    "metadata": {
+      "version": "1.0.0",
+      "traceId": "550e8400-e29b-41d4-a716-446655440001",
+      "name": "Quick Sort - Python",
+      "algorithm": {
+        "name": "Quick Sort",
+        "category": "sorting",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(log n)",
+        "variant": "Lomuto"
+      },
+      "language": "python",
+      "languageVersion": "3.11",
+      "sourceCode": "def quicksort(arr, low=0, high=None):\n    if high is None:\n        high = len(arr) - 1\n    if low < high:\n        pivot_index = partition(arr, low, high)\n        quicksort(arr, low, pivot_index - 1)\n        quicksort(arr, pivot_index + 1, high)\n    return arr\n\ndef partition(arr, low, high):\n    pivot = arr[high]\n    i = low - 1\n    for j in range(low, high):\n        if arr[j] <= pivot:\n            i += 1\n            arr[i], arr[j] = arr[j], arr[i]\n    arr[i + 1], arr[high] = arr[high], arr[i + 1]\n    return i + 1\n\narr = [64, 34, 25, 12, 22, 11, 90]\nquicksort(arr)\nprint(arr)",
+      "input": {
+        "size": 7,
+        "data": [64, 34, 25, 12, 22, 11, 90],
+        "description": "Unsorted array of integers"
+      },
+      "config": {
+        "maxSteps": 1000,
+        "maxTimeMs": 5000,
+        "maxMemoryBytes": 104857600,
+        "captureMemory": true,
+        "captureVariables": true,
+        "captureCallStack": true,
+        "samplingRate": 1.0
+      },
+      "environment": {
+        "os": "linux",
+        "osVersion": "Ubuntu 22.04",
+        "arch": "x64",
+        "runtime": "CPython",
+        "runtimeVersion": "3.11.4",
+        "cpuCores": 8,
+        "totalMemoryBytes": 16777216000,
+        "workerVersion": "1.0.0"
+      },
+      "createdAt": "2024-01-15T10:30:00.000Z",
+      "completedAt": "2024-01-15T10:30:00.045Z",
+      "totalDurationNs": 45000000,
+      "frameCount": 23,
+      "maxCallDepth": 3,
+      "peakMemoryBytes": 2048000
+    },
+    "events": [
+      { "type": "frame_start", "frameId": 1, "timestamp": 0, "wallTime": "2024-01-15T10:30:00.000Z", "location": { "file": "quicksort.py", "line": 1, "column": 1, "function": "quicksort" }, "callDepth": 0 },
+      { "type": "variable_declare", "frameId": 1, "timestamp": 100, "wallTime": "2024-01-15T10:30:00.001Z", "variableId": "var_1", "name": "arr", "type": "list", "value": { "type": "array", "value": [{ "type": "number", "value": 64 }, { "type": "number", "value": 34 }, { "type": "number", "value": 25 }, { "type": "number", "value": 12 }, { "type": "number", "value": 22 }, { "type": "number", "value": 11 }, { "type": "number", "value": 90 }], "length": 7, "display": "[64, 34, 25, 12, 22, 11, 90]" }, "scopeLevel": 0, "location": { "file": "quicksort.py", "line": 12, "column": 1 } },
+      { "type": "frame_start", "frameId": 2, "timestamp": 1000, "wallTime": "2024-01-15T10:30:00.002Z", "location": { "file": "quicksort.py", "line": 1, "column": 1, "function": "quicksort" }, "callDepth": 1 },
+      { "type": "function_call", "frameId": 2, "timestamp": 1100, "wallTime": "2024-01-15T10:30:00.003Z", "function": "quicksort", "callFrameId": 1, "args": [{ "type": "array", "value": [{ "type": "number", "value": 64 }, { "type": "number", "value": 34 }, { "type": "number", "value": 25 }, { "type": "number", "value": 12 }, { "type": "number", "value": 22 }, { "type": "number", "value": 11 }, { "type": "number", "value": 90 }], "length": 7, "display": "[64, 34, 25, 12, 22, 11, 90]" }, { "type": "number", "value": 0 }, { "type": "number", "value": 6 }], "callSite": { "file": "quicksort.py", "line": 12, "column": 1 }, "definition": { "file": "quicksort.py", "line": 1, "column": 1 } },
+      { "type": "compare", "frameId": 2, "timestamp": 1200, "wallTime": "2024-01-15T10:30:00.004Z", "left": { "type": "number", "value": 0 }, "right": { "type": "number", "value": 6 }, "operator": "<", "result": true, "location": { "file": "quicksort.py", "line": 2, "column": 5 } },
+      { "type": "function_call", "frameId": 2, "timestamp": 1300, "wallTime": "2024-01-15T10:30:00.005Z", "function": "partition", "callFrameId": 2, "args": [{ "type": "array", "value": [{ "type": "number", "value": 64 }, { "type": "number", "value": 34 }, { "type": "number", "value": 25 }, { "type": "number", "value": 12 }, { "type": "number", "value": 22 }, { "type": "number", "value": 11 }, { "type": "number", "value": 90 }], "length": 7, "display": "[64, 34, 25, 12, 22, 11, 90]" }, { "type": "number", "value": 0 }, { "type": "number", "value": 6 }], "callSite": { "file": "quicksort.py", "line": 3, "column": 9 }, "definition": { "file": "quicksort.py", "line": 6, "column": 1 } },
+      { "type": "variable_declare", "frameId": 3, "timestamp": 1400, "wallTime": "2024-01-15T10:30:00.006Z", "variableId": "var_2", "name": "pivot", "type": "int", "value": { "type": "number", "value": 90 }, "scopeLevel": 1, "location": { "file": "quicksort.py", "line": 7, "column": 5 } },
+      { "type": "variable_declare", "frameId": 3, "timestamp": 1500, "wallTime": "2024-01-15T10:30:00.007Z", "variableId": "var_3", "name": "i", "type": "int", "value": { "type": "number", "value": -1 }, "scopeLevel": 1, "location": { "file": "quicksort.py", "line": 8, "column": 5 } },
+      { "type": "frame_start", "frameId": 4, "timestamp": 2000, "wallTime": "2024-01-15T10:30:00.008Z", "location": { "file": "quicksort.py", "line": 9, "column": 5 }, "callDepth": 2 },
+      { "type": "compare", "frameId": 4, "timestamp": 2100, "wallTime": "2024-01-15T10:30:00.009Z", "left": { "type": "number", "value": 64 }, "right": { "type": "number", "value": 90 }, "operator": "<=", "result": true, "location": { "file": "quicksort.py", "line": 10, "column": 9 } },
+      { "type": "variable_assign", "frameId": 4, "timestamp": 2200, "wallTime": "2024-01-15T10:30:00.010Z", "variableId": "var_3", "name": "i", "previousValue": { "type": "number", "value": -1 }, "value": { "type": "number", "value": 0 }, "location": { "file": "quicksort.py", "line": 11, "column": 9 } },
+      { "type": "swap", "frameId": 4, "timestamp": 2300, "wallTime": "2024-01-15T10:30:00.011Z", "first": { "variableId": "var_1", "index": 0, "value": { "type": "number", "value": 64 } }, "second": { "variableId": "var_1", "index": 0, "value": { "type": "number", "value": 64 } }, "location": { "file": "quicksort.py", "line": 11, "column": 9 } },
+      { "type": "compare", "frameId": 4, "timestamp": 2400, "wallTime": "2024-01-15T10:30:00.012Z", "left": { "type": "number", "value": 34 }, "right": { "type": "number", "value": 90 }, "operator": "<=", "result": true, "location": { "file": "quicksort.py", "line": 10, "column": 9 } },
+      { "type": "variable_assign", "frameId": 4, "timestamp": 2500, "wallTime": "2024-01-15T10:30:00.013Z", "variableId": "var_3", "name": "i", "previousValue": { "type": "number", "value": 0 }, "value": { "type": "number", "value": 1 }, "location": { "file": "quicksort.py", "line": 11, "column": 9 } },
+      { "type": "swap", "frameId": 4, "timestamp": 2600, "wallTime": "2024-01-15T10:30:00.014Z", "first": { "variableId": "var_1", "index": 1, "value": { "type": "number", "value": 34 } }, "second": { "variableId": "var_1", "index": 1, "value": { "type": "number", "value": 34 } }, "location": { "file": "quicksort.py", "line": 11, "column": 9 } },
+      { "type": "highlight_node", "frameId": 4, "timestamp": 2700, "wallTime": "2024-01-15T10:30:00.015Z", "nodeId": "arr[0]", "highlightType": "current", "color": "#ff6b6b", "duration": 1 },
+      { "type": "highlight_node", "frameId": 4, "timestamp": 2800, "wallTime": "2024-01-15T10:30:00.016Z", "nodeId": "arr[1]", "highlightType": "current", "color": "#ff6b6b", "duration": 1 },
+      { "type": "annotation", "frameId": 4, "timestamp": 2900, "wallTime": "2024-01-15T10:30:00.017Z", "text": "Comparing 34 <= 90, incrementing i", "annotationType": "explanation", "variableIds": ["var_3"], "duration": 2 }
+    ],
+    "frames": [
+      {
+        "frameId": 1,
+        "timestamp": "2024-01-15T10:30:00.000Z",
+        "relativeTime": 0,
+        "location": { "file": "quicksort.py", "line": 1, "column": 1, "function": "quicksort" },
+        "callStack": [
+          { "id": 0, "function": "quicksort", "location": { "file": "quicksort.py", "line": 1, "column": 1 }, "locals": { "var_1": { "type": "array", "value": [{ "type": "number", "value": 64 }, { "type": "number", "value": 34 }, { "type": "number", "value": 25 }, { "type": "number", "value": 12 }, { "type": "number", "value": 22 }, { "type": "number", "value": 11 }, { "type": "number", "value": 90 }], "length": 7, "display": "[64, 34, 25, 12, 22, 11, 90]" } }, "args": [{ "type": "array", "value": [{ "type": "number", "value": 64 }, { "type": "number", "value": 34 }, { "type": "number", "value": 25 }, { "type": "number", "value": 12 }, { "type": "number", "value": 22 }, { "type": "number", "value": 11 }, { "type": "number", "value": 90 }], "length": 7, "display": "[64, 34, 25, 12, 22, 11, 90]" }, { "type": "number", "value": 0 }, { "type": "number", "value": 6 }] }
+        ],
+        "variables": { "var_1": { "type": "array", "value": [{ "type": "number", "value": 64 }, { "type": "number", "value": 34 }, { "type": "number", "value": 25 }, { "type": "number", "value": 12 }, { "type": "number", "value": 22 }, { "type": "number", "value": 11 }, { "type": "number", "value": 90 }], "length": 7, "display": "[64, 34, 25, 12, 22, 11, 90]" } },
+        "events": [],
+        "highlights": { "nodes": [], "edges": [], "variables": [], "lines": [], "annotations": [] },
+        "metrics": { "durationNs": 1000000, "memoryBytes": 1024000, "cpuTimeNs": 800000 }
+      }
+    ]
+  }
+}

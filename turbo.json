@@ -1,0 +1,32 @@
+﻿{
+  "$schema": "https://turbo.build/schema.json",
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "build/**", ".next/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
+    },
+    "lint": {
+      "outputs": []
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "db:migrate": {
+      "dependsOn": ["build"]
+    },
+    "db:seed": {
+      "dependsOn": ["db:migrate"]
+    }
+  },
+  "globalDependencies": [".env*"],
+  "globalEnv": ["DATABASE_URL", "REDIS_URL", "JWT_SECRET", "OPENAI_API_KEY"]
+}

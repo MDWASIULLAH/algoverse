@@ -1,0 +1,97 @@
+﻿name: algoverse_mobile
+description: "AlgoVerse Mobile - Interactive Algorithm Visualization & Education Platform"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.4.0
+  flutter_hooks: ^0.20.0
+  riverpod_annotation: ^2.3.0
+
+  # Navigation
+  go_router: ^12.1.0
+
+  flutter_secure_storage: ^9.0.0
+  flutter_local_notifications: ^17.0.0
+  timezone: ^0.9.0
+  flutter_markdown: ^0.6.0
+  web_socket_channel: ^2.4.0
+  webview_flutter: ^4.7.0
+
+  # Networking
+  dio: ^5.4.0
+  connectivity_plus: ^5.0.0
+
+  # Storage
+  shared_preferences: ^2.2.0
+  path_provider: ^2.1.0
+  drift: ^2.14.0
+  sqlite3_flutter_libs: ^0.5.0
+
+  # Serialization
+  freezed_annotation: ^2.4.0
+  json_serializable: ^6.7.0
+
+  # UI Components
+  fl_chart: ^0.65.0
+  flame: ^1.10.0
+  cached_network_image: ^3.3.0
+  shimmer: ^3.0.0
+  flutter_animate: ^4.4.0
+  lottie: ^3.0.0
+
+  # Code Editor
+  flutter_code_editor: ^1.1.0
+  highlight: ^0.7.0
+
+  # Utilities
+  intl: ^0.18.0
+  url_launcher: ^6.2.0
+  package_info_plus: ^4.2.0
+  device_info_plus: ^9.1.0
+  app_links: ^6.0.0
+
+  # Firebase
+  firebase_core: ^2.24.0
+  firebase_messaging: ^14.7.0
+  firebase_analytics: ^10.7.0
+  firebase_crashlytics: ^3.4.0
+
+  # Permissions
+  permission_handler: ^11.0.0
+
+  # Biometric
+  local_auth: ^2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+  # Code Generation
+  build_runner: ^2.4.0
+  riverpod_generator: ^2.3.0
+  freezed: ^2.4.0
+  json_serializable: ^6.7.0
+  drift_dev: ^2.14.0
+
+  # Testing
+  mockito: ^5.4.0
+  patrol: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/renderer/

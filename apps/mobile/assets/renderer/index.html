@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AlgoVerse Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0f1a;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #8b5cf6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            z-index: 10;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #1e2a42;
+            border-top-color: #8b5cf6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        #error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ef4444;
+            text-align: center;
+            padding: 20px;
+            display: none;
+            z-index: 10;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #canvas-container:hover #controls {
+            opacity: 1;
+        }
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(21, 30, 48, 0.9);
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 1px solid #3a4a65;
+            transition: all 0.2s;
+        }
+        .control-btn:hover {
+            background: #8b5cf6;
+            border-color: #8b5cf6;
+            transform: scale(1.1);
+        }
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+        #step-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(21, 30, 48, 0.9);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #3a4a65;
+            color: #f1f5f9;
+            font-size: 14px;
+            font-family: "JetBrains Mono", monospace;
+            z-index: 5;
+            backdrop-filter: blur(10px);
+        }
+        #quality-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(21, 30, 48, 0.9);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #3a4a65;
+            color: #94a3b8;
+            font-size: 12px;
+            z-index: 5;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <div id="loading">
+            <div class="spinner"></div>
+            <span>Initializing Visualization...</span>
+        </div>
+        <div id="error"></div>
+        <div id="step-indicator">Step: 0 / 0</div>
+        <div id="quality-indicator">Quality: High</div>
+        <div id="controls">
+            <button class="control-btn" id="btn-restart" title="Restart" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 4v16l6-6-6-6zM23 20V4L17 10l6 6z"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="btn-prev" title="Previous Step" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="19 20 9 12 19 4 19 20"/>
+                    <line x1="5" y1="19" x2="5" y2="5"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="btn-play" title="Play">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="btn-pause" title="Pause" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="6" y="4" width="4" height="16"/>
+                    <rect x="14" y="4" width="4" height="16"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="btn-next" title="Next Step" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 4 15 12 5 20 5 4"/>
+                    <line x1="19" y1="5" x2="19" y2="19"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="btn-end" title="Jump to End" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="23 4 17 10 23 16 23 4"/>
+                    <line x1="1" y1="4" x2="1" y2="20"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // Global state
+        let scene, camera, renderer, labelRenderer, controls;
+        let animationId = null;
+        let traceData = null;
+        let currentStep = 0;
+        let isPlaying = false;
+        let playbackSpeed = 1.0;
+        let quality = 2;
+        let theme = 'dark';
+        let nodes = new Map();
+        let edges = [];
+        let nodeLabels = new Map();
+
+        // Quality settings
+        const qualitySettings = {
+            1: { particles: 100, shadows: false, antialias: false, pixelRatio: 1 },
+            2: { particles: 500, shadows: true, antialias: true, pixelRatio: Math.min(window.devicePixelRatio, 2) },
+            3: { particles: 2000, shadows: true, antialias: true, pixelRatio: Math.min(window.devicePixelRatio, 3) }
+        };
+
+        // Themes
+        const themes = {
+            dark: {
+                bg: 0x0a0f1a,
+                node: 0x8b5cf6,
+                edge: 0x22d3ee,
+                text: 0xf1f5f9,
+                grid: 0x1e2a42,
+                highlight: 0xf472b6
+            },
+            light: {
+                bg: 0xf8fafc,
+                node: 0x7c3aed,
+                edge: 0x06b6d4,
+                text: 0x0a0f1a,
+                grid: 0xe2e8f0,
+                highlight: 0xec4899
+            },
+            midnight: {
+                bg: 0x020617,
+                node: 0xa78bfa,
+                edge: 0x67e8f9,
+                text: 0xf1f5f9,
+                grid: 0x0f172a,
+                highlight: 0xf9a8d4
+            },
+            ocean: {
+                bg: 0x0c1a2a,
+                node: 0x8b5cf6,
+                edge: 0x22d3ee,
+                text: 0xf1f5f9,
+                grid: 0x112d4a,
+                highlight: 0x06b6d4
+            },
+            forest: {
+                bg: 0x0a1a0a,
+                node: 0x8b5cf6,
+                edge: 0x22c55e,
+                text: 0xf1f5f9,
+                grid: 0x1a2a1a,
+                highlight: 0x4ade80
+            }
+        };
+
+        // DOM elements
+        const container = document.getElementById('canvas-container');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const stepIndicator = document.getElementById('step-indicator');
+        const qualityIndicator = document.getElementById('quality-indicator');
+        const btnRestart = document.getElementById('btn-restart');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnPlay = document.getElementById('btn-play');
+        const btnPause = document.getElementById('btn-pause');
+        const btnNext = document.getElementById('btn-next');
+        const btnEnd = document.getElementById('btn-end');
+
+        // Initialize Three.js scene
+        function initializeScene() {
+            try {
+                const settings = qualitySettings[quality];
+                
+                // Renderer
+                renderer = new THREE.WebGLRenderer({
+                    antialias: settings.antialias,
+                    alpha: true,
+                    powerPreference: 'high-performance'
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(settings.pixelRatio);
+                renderer.shadowMap.enabled = settings.shadows;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1;
+                container.appendChild(renderer.domElement);
+
+                // Label renderer
+                labelRenderer = new CSS2DRenderer();
+                labelRenderer.setSize(window.innerWidth, window.innerHeight);
+                labelRenderer.domElement.style.position = 'absolute';
+                labelRenderer.domElement.style.top = '0';
+                labelRenderer.domElement.style.pointerEvents = 'none';
+                container.appendChild(labelRenderer.domElement);
+
+                // Scene
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(themes[theme].bg);
+                scene.fog = new THREE.FogExp2(themes[theme].bg, 0.002);
+
+                // Camera
+                camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.set(0, 30, 50);
+
+                // Controls
+                controls = new OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+                controls.minDistance = 10;
+                controls.maxDistance = 200;
+                controls.maxPolarAngle = Math.PI / 2 - 0.01;
+
+                // Lights
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+                scene.add(ambientLight);
+
+                const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+                dirLight.position.set(50, 100, 50);
+                dirLight.castShadow = settings.shadows;
+                if (settings.shadows) {
+                    dirLight.shadow.mapSize.width = 2048;
+                    dirLight.shadow.mapSize.height = 2048;
+                    dirLight.shadow.camera.near = 0.5;
+                    dirLight.shadow.camera.far = 500;
+                    dirLight.shadow.camera.left = -100;
+                    dirLight.shadow.camera.right = 100;
+                    dirLight.shadow.camera.top = 100;
+                    dirLight.shadow.camera.bottom = -100;
+                }
+                scene.add(dirLight);
+
+                // Grid
+                const gridHelper = new THREE.GridHelper(200, 50, themes[theme].grid, themes[theme].grid);
+                gridHelper.position.y = -1;
+                scene.add(gridHelper);
+
+                // Axes
+                const axesHelper = new THREE.AxesHelper(50);
+                scene.add(axesHelper);
+
+                // Hide loading
+                loading.style.display = 'none';
+                
+                // Enable controls
+                btnRestart.disabled = false;
+                btnPrev.disabled = false;
+                btnNext.disabled = false;
+                btnEnd.disabled = false;
+
+                // Send ready message
+                sendMessage('rendererReady', {});
+
+                // Start render loop
+                animate();
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        // Load trace data
+        function loadTrace(trace) {
+            traceData = trace;
+            currentStep = 0;
+            updateStepDisplay();
+            buildVisualization();
+        }
+
+        // Build visualization from trace
+        function buildVisualization() {
+            if (!traceData || !traceData.frames) return;
+
+            // Clear existing
+            nodes.forEach(node => {
+                scene.remove(node.mesh);
+                if (node.label) labelRenderer.domElement.removeChild(node.label.element);
+            });
+            nodes.clear();
+            edges.forEach(edge => scene.remove(edge));
+            edges = [];
+
+            // Get unique nodes from all frames
+            const nodeMap = new Map();
+            traceData.frames.forEach(frame => {
+                Object.entries(frame.variables).forEach(([name, value]) => {
+                    if (!nodeMap.has(name)) {
+                        nodeMap.set(name, { name, type: typeof value, accesses: 0 });
+                    }
+                    nodeMap.get(name).accesses++;
+                });
+            });
+
+            // Create nodes
+            const settings = qualitySettings[quality];
+            const nodeCount = Math.min(nodeMap.size, settings.particles);
+            const radius = 40;
+            let i = 0;
+
+            nodeMap.forEach((data, name) => {
+                if (i >= nodeCount) return;
+                
+                const angle = (i / nodeCount) * Math.PI * 2;
+                const height = (Math.random() - 0.5) * 20;
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+                const y = height;
+
+                const geometry = new THREE.SphereGeometry(1.5, 16, 16);
+                const material = new THREE.MeshStandardMaterial({
+                    color: themes[theme].node,
+                    emissive: themes[theme].node,
+                    emissiveIntensity: 0.3,
+                    metalness: 0.3,
+                    roughness: 0.4
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(x, y, z);
+                mesh.castShadow = settings.shadows;
+                mesh.receiveShadow = settings.shadows;
+                mesh.userData = { name, originalColor: themes[theme].node };
+                scene.add(mesh);
+
+                // Label
+                const labelDiv = document.createElement('div');
+                labelDiv.textContent = name;
+                labelDiv.style.cssText = `
+                    color: #${themes[theme].text.toString(16).padStart(6, '0')};
+                    font-size: 12px;
+                    font-family: monospace;
+                    padding: 4px 8px;
+                    background: rgba(10, 15, 26, 0.8);
+                    border-radius: 4px;
+                    border: 1px solid #3a4a65;
+                    white-space: nowrap;
+                `;
+                const label = new CSS2DObject(labelDiv);
+                label.position.set(x, y + 3, z);
+                scene.add(label);
+
+                nodes.set(name, { mesh, label, position: new THREE.Vector3(x, y, z) });
+                i++;
+            });
+
+            // Create edges between related variables
+            const nodeArray = Array.from(nodes.keys());
+            for (let i = 0; i < nodeArray.length - 1; i++) {
+                if (Math.random() < 0.3) {
+                    createEdge(nodeArray[i], nodeArray[i + 1]);
+                }
+            }
+
+            // Create some random edges
+            for (let i = 0; i < Math.min(20, nodeArray.length); i++) {
+                const a = nodeArray[Math.floor(Math.random() * nodeArray.length)];
+                const b = nodeArray[Math.floor(Math.random() * nodeArray.length)];
+                if (a !== b) createEdge(a, b);
+            }
+        }
+
+        function createEdge(nameA, nameB) {
+            const nodeA = nodes.get(nameA);
+            const nodeB = nodes.get(nameB);
+            if (!nodeA || !nodeB) return;
+
+            const points = [
+                nodeA.position.clone(),
+                new THREE.Vector3(
+                    (nodeA.position.x + nodeB.position.x) / 2,
+                    nodeA.position.y + 10,
+                    (nodeA.position.z + nodeB.position.z) / 2
+                ),
+                nodeB.position.clone()
+            ];
+
+            const curve = new THREE.CatmullRomCurve3(points);
+            const geometry = new THREE.TubeGeometry(curve, 20, 0.3, 8, false);
+            const material = new THREE.MeshBasicMaterial({
+                color: themes[theme].edge,
+                transparent: true,
+                opacity: 0.6
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.userData = { source: nameA, target: nameB };
+            scene.add(mesh);
+            edges.push(mesh);
+        }
+
+        // Animation loop
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            
+            controls.update();
+            
+            // Animate nodes
+            const time = Date.now() * 0.001;
+            nodes.forEach((node, name) => {
+                node.mesh.position.y = node.position.y + Math.sin(time + name.length) * 0.5;
+                if (node.label) {
+                    node.label.position.y = node.mesh.position.y + 3;
+                }
+            });
+
+            // Animate edges
+            edges.forEach(edge => {
+                edge.material.opacity = 0.4 + Math.sin(time * 2) * 0.2;
+            });
+
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+
+        // Playback controls
+        function play() {
+            if (!traceData || isPlaying) return;
+            isPlaying = true;
+            btnPlay.style.display = 'none';
+            btnPause.style.display = 'flex';
+            playbackLoop();
+        }
+
+        function pause() {
+            isPlaying = false;
+            btnPlay.style.display = 'flex';
+            btnPause.style.display = 'none';
+        }
+
+        function playbackLoop() {
+            if (!isPlaying || !traceData) return;
+            
+            if (currentStep < traceData.frames.length - 1) {
+                seekToStep(currentStep + 1);
+                setTimeout(playbackLoop, 500 / playbackSpeed);
+            } else {
+                pause();
+                sendMessage('playbackCompleted', {});
+            }
+        }
+
+        function seekToStep(step) {
+            if (!traceData) return;
+            currentStep = Math.max(0, Math.min(step, traceData.frames.length - 1));
+            updateStepDisplay();
+            applyFrame(traceData.frames[currentStep]);
+        }
+
+        function applyFrame(frame) {
+            if (!frame) return;
+
+            // Highlight active variables
+            nodes.forEach((node, name) => {
+                const isActive = frame.variables.hasOwnProperty(name);
+                const color = isActive ? themes[theme].highlight : node.mesh.userData.originalColor;
+                node.mesh.material.color.setHex(color);
+                node.mesh.material.emissive.setHex(color);
+            });
+
+            // Update step indicator
+            updateStepDisplay();
+        }
+
+        function updateStepDisplay() {
+            if (traceData) {
+                stepIndicator.textContent = `Step: ${currentStep + 1} / ${traceData.frames.length}`;
+            }
+        }
+
+        function resetCamera() {
+            camera.position.set(0, 30, 50);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function setAnimationSpeed(speed) {
+            playbackSpeed = speed;
+        }
+
+        function setTheme(newTheme) {
+            theme = newTheme;
+            const colors = themes[theme];
+            scene.background = new THREE.Color(colors.bg);
+            scene.fog = new THREE.FogExp2(colors.bg, 0.002);
+            
+            // Update grid
+            scene.children.forEach(child => {
+                if (child instanceof THREE.GridHelper) {
+                    child.material.color.setHex(colors.grid);
+                }
+            });
+
+            // Update nodes
+            nodes.forEach(node => {
+                if (!node.mesh.material.emissiveIntensity) return;
+                node.mesh.material.color.setHex(colors.node);
+                node.mesh.material.emissive.setHex(colors.node);
+                node.mesh.userData.originalColor = colors.node;
+                if (node.label) {
+                    node.label.element.style.color = `#${colors.text.toString(16).padStart(6, '0')}`;
+                }
+            });
+
+            // Update edges
+            edges.forEach(edge => {
+                edge.material.color.setHex(colors.edge);
+            });
+        }
+
+        function setQuality(newQuality) {
+            quality = newQuality;
+            qualityIndicator.textContent = `Quality: ${['Low', 'Medium', 'High'][quality - 1]}`;
+            // Reinitialize would be needed for full quality change
+            sendMessage('renderingError', { message: 'Quality change requires reload' });
+        }
+
+        function disposeScene() {
+            if (animationId) cancelAnimationFrame(animationId);
+            
+            nodes.forEach(node => {
+                scene.remove(node.mesh);
+                if (node.label) labelRenderer.domElement.removeChild(node.label.element);
+                node.mesh.geometry.dispose();
+                node.mesh.material.dispose();
+            });
+            nodes.clear();
+
+            edges.forEach(edge => {
+                scene.remove(edge);
+                edge.geometry.dispose();
+                edge.material.dispose();
+            });
+            edges = [];
+
+            renderer.dispose();
+            labelRenderer.dispose();
+            controls.dispose();
+        }
+
+        // Event listeners
+        btnRestart.addEventListener('click', () => seekToStep(0));
+        btnPrev.addEventListener('click', () => seekToStep(currentStep - 1));
+        btnPlay.addEventListener('click', play);
+        btnPause.addEventListener('click', pause);
+        btnNext.addEventListener('click', () => seekToStep(currentStep + 1));
+        btnEnd.addEventListener('click', () => seekToStep(traceData ? traceData.frames.length - 1 : 0));
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Message handling
+        function sendMessage(type, data) {
+            if (window.ReactNativeWebView) {
+                window.ReactNativeWebView.postMessage(JSON.stringify({ type, data, timestamp: Date.now() }));
+            } else if (window.flutter_inappwebview) {
+                window.flutter_inappwebview.callHandler('onMessage', JSON.stringify({ type, data, timestamp: Date.now() }));
+            } else {
+                // Fallback for testing
+                console.log('Message:', type, data);
+            }
+        }
+
+        function showError(message) {
+            loading.style.display = 'none';
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = `Error: ${message}`;
+            sendMessage('renderingError', { message });
+        }
+
+        window.receiveMessage = function(message) {
+            try {
+                const data = typeof message === 'string' ? JSON.parse(message) : message;
+                const { type, data: payload } = data;
+
+                switch (type) {
+                    case 'initializeScene':
+                        initializeScene();
+                        break;
+                    case 'loadTrace':
+                        loadTrace(payload.trace);
+                        break;
+                    case 'seekToStep':
+                        seekToStep(payload.step);
+                        break;
+                    case 'play':
+                        play();
+                        break;
+                    case 'pause':
+                        pause();
+                        break;
+                    case 'setAnimationSpeed':
+                        setAnimationSpeed(payload.speed);
+                        break;
+                    case 'setTheme':
+                        setTheme(payload.theme);
+                        break;
+                    case 'setQuality':
+                        setQuality(payload.quality);
+                        break;
+                    case 'resetCamera':
+                        resetCamera();
+                        break;
+                    case 'disposeScene':
+                        disposeScene();
+                        break;
+                }
+            } catch (err) {
+                console.error('Message handling error:', err);
+            }
+        };
+
+        // Auto-initialize if no bridge
+        if (!window.ReactNativeWebView && !window.flutter_inappwebview) {
+            setTimeout(initializeScene, 100);
+        }
+    </script>
+</body>
+</html>

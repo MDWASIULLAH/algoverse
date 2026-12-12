@@ -1,0 +1,42 @@
+﻿server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: api-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: api
+          service: algoverse-api
+          __path__: /app/logs/*.log
+
+  - job_name: web-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: web
+          service: algoverse-web
+          __path__: /app/web/logs/*.log
+
+  - job_name: container-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: container
+          __path__: /var/log/containers/*.log
+    pipeline_stages:
+      - docker: {}
+      - labels:
+          container:
+      - regex:
+          expression: '^(?P<time>\S+) (?P<level>\S+) (?P<message>.*)$'

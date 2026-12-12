@@ -1,0 +1,96 @@
+﻿# Docker Security Scanning Configuration
+# Used with Trivy, Hadolint, and Docker Bench Security
+
+version: \
+1.0\
+
+# Trivy Configuration
+trivy:
+  severity:
+    - CRITICAL
+    - HIGH
+    - MEDIUM
+  vuln_type:
+    - os
+    - library
+  ignore_unfixed: true
+  exit_code: 1
+  format: \table\
+  ignorefile: \.trivyignore\
+  cache_dir: \/tmp/trivy-cache\
+  timeout: \10m\
+
+# Hadolint Configuration
+hadolint:
+  ignored_rules:
+    - DL3008
+    - DL3013
+    - DL3018
+    - DL3059
+  strict: true
+  format: \json\
+
+# Docker Bench Security
+docker_bench:
+  skip_checks:
+    - \1.1\
+    - \1.2\
+  format: \json\
+  include_passed: false
+
+# Image Scanning Pipeline
+pipeline:
+  stages:
+    - name: \lint\
+      tool: \hadolint\
+      dockerfile: \Dockerfile\
+      fail_on: \error\
+    - name: \scan-base\
+      tool: \trivy\
+      image: \\\
+      fail_on: \high\
+    - name: \scan-final\
+      tool: \trivy\
+      image: \\\
+      fail_on: \high\
+    - name: \bench\
+      tool: \docker-bench\
+      container: \\\
+      fail_on: \warn\
+
+# Registry scanning
+registry:
+  enabled: true
+  url: \\\
+  scan_on_push: true
+  scan_interval: \24h\
+  webhook:
+    url: \\\
+    events:
+      - \vulnerability_found\
+      - \scan_completed\
+
+# SBOM Generation
+sbom:
+  enabled: true
+  format: \spdx-json\
+  output_dir: \./sbom\
+  tools:
+    - \syft\
+    - \trivy\
+
+# Policy Enforcement
+policy:
+  policies:
+    - \no-privileged-containers.rego\
+    - \no-host-network.rego\
+    - \no-host-pid.rego\
+    - \no-host-ipc.rego\
+    - \require-readonly-rootfs.rego\
+    - \require-non-root-user.rego\
+    - \require-drop-all-capabilities.rego\
+    - \require-resource-limits.rego\
+  admission_controller:
+    enabled: true
+    webhook_url: \\\
+    failure_policy: \Fail\
